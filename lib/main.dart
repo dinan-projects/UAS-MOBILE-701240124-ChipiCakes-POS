@@ -19,9 +19,6 @@ class ChipiCakesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const dashboard = DashboardScreen();
-    const login = LoginScreen(homeScreen: dashboard);
-
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
@@ -35,8 +32,8 @@ class ChipiCakesApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildChipiTheme(),
         home: const SplashScreen(
-          nextAuthenticatedScreen: dashboard,
-          nextLoginScreen: login,
+          nextAuthenticatedScreen: DashboardScreen(),
+          nextLoginScreen: LoginScreen(homeScreen: DashboardScreen()),
         ),
       ),
     );
