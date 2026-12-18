@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/chipi_components.dart';
 import '../../widgets/confirm_dialogs.dart';
 import '../auth/login_screen.dart';
+import '../pos/pos_screen.dart';
 import '../products/product_list_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -24,14 +25,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _refreshAllData();
     });
   }
 
   Future<void> _refreshAllData() async {
+    final productProvider = context.read<ProductProvider>();
+    final posProvider = context.read<PosProvider>();
     await Future.wait([
-      context.read<ProductProvider>().loadProducts(),
-      context.read<PosProvider>().loadTransactions(),
+      productProvider.loadProducts(),
+      posProvider.loadTransactions(),
     ]);
   }
 
@@ -61,10 +65,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Future<void> _openProductList() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const ProductListScreen()),
-    );
+  Future<void> _openRoute(Widget screen) async {
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
     if (!mounted) return;
     setState(() => _navIndex = 0);
     await _refreshAllData();
@@ -132,14 +135,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
         backgroundColor: Colors.white,
         indicatorColor: ChipiColors.pinkSoft,
         onDestinationSelected: (index) async {
-          setState(() => _navIndex = index);
-          if (index == 1) {
-            await _openProductList();
-            return;
+          switch (index) {
+            case 0:
+              setState(() => _navIndex = 0);
+              await _refreshAllData();
+            case 1:
+              await _openRoute(const ProductListScreen());
+            case 2:
+              await _openRoute(const PosScreen());
+            case 3:
+              setState(() => _navIndex = 0);
+              _showComingSoon('Riwayat Transaksi');
+            case 4:
+              setState(() => _navIndex = 0);
+              _showComingSoon('Laporan Penjualan');
           }
-          if (index == 2) _showComingSoon('Transaksi Kasir');
-          if (index == 3) _showComingSoon('Riwayat Transaksi');
-          if (index == 4) _showComingSoon('Laporan Penjualan');
         },
         destinations: const [
           NavigationDestination(
@@ -244,7 +254,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     backgroundColor: Colors.white,
                     foregroundColor: ChipiColors.chocoText,
                   ),
-                  onPressed: () => _showComingSoon('Transaksi Baru'),
+                  onPressed: () => _openRoute(const PosScreen()),
                   icon: const Icon(Icons.add_shopping_cart_rounded),
                   label: const Text('Mulai Transaksi Baru'),
                 ),
@@ -298,9 +308,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(height: 8),
         if (topProducts.isEmpty)
-          Card(
+          const Card(
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: EdgeInsets.all(18),
               child: Text(
                 'Belum ada penjualan tercatat. Selesaikan transaksi pertama untuk melihat produk terlaris.',
                 style: TextStyle(color: ChipiColors.mutedText, fontSize: 13),
