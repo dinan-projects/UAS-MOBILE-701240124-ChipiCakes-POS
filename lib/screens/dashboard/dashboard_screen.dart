@@ -10,6 +10,8 @@ import '../../widgets/confirm_dialogs.dart';
 import '../auth/login_screen.dart';
 import '../pos/pos_screen.dart';
 import '../products/product_list_screen.dart';
+import '../reports/sales_report_screen.dart';
+import '../transactions/transaction_history_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -37,17 +39,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       productProvider.loadProducts(),
       posProvider.loadTransactions(),
     ]);
-  }
-
-  void _showComingSoon(String featureName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Modul "$featureName" akan kita hubungkan di langkah berikutnya.',
-        ),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   Future<void> _handleLogout() async {
@@ -144,11 +135,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             case 2:
               await _openRoute(const PosScreen());
             case 3:
-              setState(() => _navIndex = 0);
-              _showComingSoon('Riwayat Transaksi');
+              await _openRoute(const TransactionHistoryScreen());
             case 4:
-              setState(() => _navIndex = 0);
-              _showComingSoon('Laporan Penjualan');
+              await _openRoute(const SalesReportScreen());
           }
         },
         destinations: const [
