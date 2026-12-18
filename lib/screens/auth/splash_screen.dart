@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -20,24 +22,39 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  Timer? _splashTimer;
+  bool _isDisposed = false;
+
   @override
   void initState() {
     super.initState();
-    _initRoute();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _isDisposed) return;
+      _initRoute();
+    });
   }
 
   Future<void> _initRoute() async {
     final auth = context.read<AuthProvider>();
     await auth.checkSession();
-    await Future<void>.delayed(const Duration(milliseconds: 900));
 
-    if (!mounted) return;
-    final destination = auth.isLoggedIn
-        ? widget.nextAuthenticatedScreen
-        : widget.nextLoginScreen;
+    _splashTimer = Timer(const Duration(milliseconds: 900), () {
+      if (!mounted || _isDisposed) return;
+      final destination = auth.isLoggedIn
+          ? widget.nextAuthenticatedScreen
+          : widget.nextLoginScreen;
 
-    Navigator.of(context)
-        .pushReplacement(MaterialPageRoute<void>(builder: (_) => destination));
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute<void>(builder: (_) => destination));
+    });
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    _splashTimer?.cancel();
+    super.dispose();
   }
 
   @override
