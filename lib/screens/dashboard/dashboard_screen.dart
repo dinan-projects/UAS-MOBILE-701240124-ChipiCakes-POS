@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/chipi_components.dart';
 import '../../widgets/confirm_dialogs.dart';
 import '../auth/login_screen.dart';
+import '../products/product_list_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -58,6 +59,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       (_) => false,
     );
+  }
+
+  Future<void> _openProductList() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ProductListScreen()),
+    );
+    if (!mounted) return;
+    setState(() => _navIndex = 0);
+    await _refreshAllData();
   }
 
   @override
@@ -121,9 +131,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         selectedIndex: _navIndex,
         backgroundColor: Colors.white,
         indicatorColor: ChipiColors.pinkSoft,
-        onDestinationSelected: (index) {
+        onDestinationSelected: (index) async {
           setState(() => _navIndex = index);
-          if (index == 1) _showComingSoon('Daftar Produk (CRUD)');
+          if (index == 1) {
+            await _openProductList();
+            return;
+          }
           if (index == 2) _showComingSoon('Transaksi Kasir');
           if (index == 3) _showComingSoon('Riwayat Transaksi');
           if (index == 4) _showComingSoon('Laporan Penjualan');
