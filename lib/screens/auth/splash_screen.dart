@@ -38,8 +38,11 @@ class _SplashScreenState extends State<SplashScreen> {
     final auth = context.read<AuthProvider>();
     await auth.checkSession();
 
-    _splashTimer = Timer(const Duration(milliseconds: 900), () {
+    if (!mounted || _isDisposed) return;
+
+    _splashTimer = Timer(const Duration(seconds: 3), () {
       if (!mounted || _isDisposed) return;
+
       final destination = auth.isLoggedIn
           ? widget.nextAuthenticatedScreen
           : widget.nextLoginScreen;
