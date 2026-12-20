@@ -26,7 +26,6 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> checkSession() async {
     _isLoading = true;
-    notifyListeners();
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -99,6 +98,8 @@ class AuthProvider extends ChangeNotifier {
       await prefs.remove(_keyCashierEmail);
     } finally {
       _isLoggedIn = false;
+      _cashierName = defaultDisplayName;
+      _cashierEmail = defaultEmail;
       _errorMessage = null;
       _isLoading = false;
       notifyListeners();

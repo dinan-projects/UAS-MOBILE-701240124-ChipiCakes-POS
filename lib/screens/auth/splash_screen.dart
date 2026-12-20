@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -22,42 +20,34 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  Timer? _splashTimer;
-  bool _isDisposed = false;
+  bool _isChecking = true;
+  bool _isLoggedIn = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _isDisposed) return;
-      _initRoute();
+      _checkSession();
     });
   }
 
-  Future<void> _initRoute() async {
+  Future<void> _checkSession() async {
     final auth = context.read<AuthProvider>();
     await auth.checkSession();
-
-    if (!mounted || _isDisposed) return;
-
-    _splashTimer = Timer(const Duration(seconds: 3), () {
-      if (!mounted || _isDisposed) return;
-
-      final destination = auth.isLoggedIn
-          ? widget.nextAuthenticatedScreen
-          : widget.nextLoginScreen;
-
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute<void>(builder: (_) => destination));
+    if (!mounted) return;
+    setState(() {
+      _isLoggedIn = auth.isLoggedIn;
+      _isChecking = false;
     });
   }
 
-  @override
-  void dispose() {
-    _isDisposed = true;
-    _splashTimer?.cancel();
-    super.dispose();
+  void _goNext() {
+    final destination = _isLoggedIn
+        ? widget.nextAuthenticatedScreen
+        : widget.nextLoginScreen;
+
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute<void>(builder: (_) => destination));
   }
 
   @override
@@ -76,40 +66,107 @@ class _SplashScreenState extends State<SplashScreen> {
             end: Alignment.bottomRight,
           ),
         ),
-        child: const SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ChipiLogoBadge(size: 88),
-              SizedBox(height: 18),
-              Text(
-                'ChipiCakes-POS',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: ChipiColors.chocoText,
-                  letterSpacing: 0.3,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+            child: Column(
+              children: [
+                const Spacer(),
+                // Kotak putih membulat seperti di mockup
+                Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: ChipiColors.pinkPrimary.withValues(alpha: 0.14),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: const Center(child: ChipiLogoBadge(size: 76)),
                 ),
-              ),
-              SizedBox(height: 6),
-              Text(
-                'Kasir Digital Manis untuk Toko Kue UMKM',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  color: ChipiColors.mutedText,
-                  fontWeight: FontWeight.w500,
+                const SizedBox(height: 22),
+                // Badge kecil di atas judul
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: ChipiColors.butterYellow.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'Aplikasi Kasir UMKM Toko Kue',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: ChipiColors.chocoText,
+                    ),
+                  ),
                 ),
-              ),
-              SizedBox(height: 28),
-              SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(
-                  strokeWidth: 3,
-                  color: ChipiColors.pinkPrimary,
+                const SizedBox(height: 14),
+                const Text(
+                  'ChipiCakes-POS',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    color: ChipiColors.chocoText,
+                    letterSpacing: 0.3,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 8),
+                const Text(
+                  'Catat pesanan kue lebih cepat, rapi, dan ceria setiap hari!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: ChipiColors.mutedText,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
+                ),
+                const Spacer(),
+                // Tombol utama di bagian bawah
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: _isChecking ? null : _goNext,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ChipiColors.pinkPrimary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: _isChecking
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            _isLoggedIn
+                                ? 'Masuk ke Dashboard Kasir →'
+                                : 'Masuk ke Login Kasir →',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
