@@ -65,12 +65,13 @@ class ChipiPillTag extends StatelessWidget {
 }
 
 class ChipiStateBox extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String message;
   final Color accentColor;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final bool isLoading;
 
   const ChipiStateBox({
     super.key,
@@ -80,7 +81,37 @@ class ChipiStateBox extends StatelessWidget {
     this.accentColor = ChipiColors.pinkPrimary,
     this.actionLabel,
     this.onAction,
-  });
+  }) : isLoading = false;
+
+  const ChipiStateBox.loading({
+    super.key,
+    this.title = 'Memuat data...',
+    this.message = 'Mohon tunggu sebentar.',
+    this.accentColor = ChipiColors.pinkPrimary,
+  }) : icon = null,
+       actionLabel = null,
+       onAction = null,
+       isLoading = true;
+
+  const ChipiStateBox.empty({
+    super.key,
+    this.icon = Icons.inbox_outlined,
+    required this.title,
+    required this.message,
+    this.accentColor = ChipiColors.pinkPrimary,
+    this.actionLabel,
+    this.onAction,
+  }) : isLoading = false;
+
+  const ChipiStateBox.error({
+    super.key,
+    this.icon = Icons.error_outline_rounded,
+    this.title = 'Terjadi kesalahan',
+    required this.message,
+    this.accentColor = Colors.redAccent,
+    this.actionLabel = 'Coba Lagi',
+    this.onAction,
+  }) : isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +127,20 @@ class ChipiStateBox extends StatelessWidget {
                 color: accentColor.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 36, color: accentColor),
+              child: isLoading
+                  ? SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3,
+                        color: accentColor,
+                      ),
+                    )
+                  : Icon(
+                      icon ?? Icons.info_outline_rounded,
+                      size: 36,
+                      color: accentColor,
+                    ),
             ),
             const SizedBox(height: 14),
             Text(
@@ -117,7 +161,7 @@ class ChipiStateBox extends StatelessWidget {
                 color: ChipiColors.mutedText,
               ),
             ),
-            if (actionLabel != null && onAction != null) ...[
+            if (!isLoading && actionLabel != null && onAction != null) ...[
               const SizedBox(height: 16),
               ElevatedButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
