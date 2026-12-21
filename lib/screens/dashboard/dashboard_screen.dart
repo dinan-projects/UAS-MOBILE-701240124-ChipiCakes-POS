@@ -22,6 +22,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int _navIndex = 0;
+  bool _isRefreshing = false;
 
   @override
   void initState() {
@@ -33,12 +34,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _refreshAllData() async {
+    if (_isRefreshing) return;
+    setState(() => _isRefreshing = true);
+
     final productProvider = context.read<ProductProvider>();
     final posProvider = context.read<PosProvider>();
-    await Future.wait([
-      productProvider.loadProducts(),
-      posProvider.loadTransactions(),
-    ]);
+    try {
+      await Future.wait([
+        productProvider.loadProducts(),
+        posProvider.loadTransactions(),
+      ]);
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+      }
+    }
   }
 
   Future<void> _handleLogout() async {
@@ -62,6 +72,92 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (!mounted) return;
     setState(() => _navIndex = 0);
     await _refreshAllData();
+  }
+
+  void _showTopProductSheet(String productName, int soldCount) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: ChipiColors.pinkSoft,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.cake_rounded,
+                    color: ChipiColors.chocoText,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        productName,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: ChipiColors.chocoText,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$soldCount unit terjual',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: ChipiColors.mutedText,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _openRoute(const ProductListScreen());
+                    },
+                    icon: const Icon(Icons.bakery_dining_rounded),
+                    label: const Text('Kelola Produk'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _openRoute(const PosScreen());
+                    },
+                    icon: const Icon(Icons.point_of_sale_rounded),
+                    label: const Text('Buka Kasir'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -100,12 +196,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Refresh Data',
-            onPressed: _refreshAllData,
-            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Segarkan Data',
+            onPressed: _isRefreshing ? null : _refreshAllData,
+            icon: AnimatedRotation(
+              turns: _isRefreshing ? 1 : 0,
+              duration: const Duration(milliseconds: 550),
+              curve: Curves.easeInOut,
+              child: const Icon(Icons.refresh_rounded),
+            ),
           ),
           IconButton(
-            tooltip: 'Logout',
+            tooltip: 'Keluar',
             onPressed: _handleLogout,
             icon: const Icon(Icons.logout_rounded),
           ),
@@ -186,7 +287,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (errorMsg != null && products.products.isEmpty) {
       return ChipiStateBox(
         icon: Icons.cloud_off_rounded,
-        title: 'Gagal Memuat Dashboard',
+        title: 'Gagal Memuat Dasbor',
         message: errorMsg,
         accentColor: ChipiColors.coralDanger,
         actionLabel: 'Coba Lagi',
@@ -265,24 +366,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
               value: '${products.totalProducts}',
               color: ChipiColors.pinkSoft,
               icon: Icons.cake_rounded,
+              onTap: () => _openRoute(const ProductListScreen()),
             ),
             _MetricCard(
               title: 'Total Stok',
               value: '${products.totalStock}',
               color: ChipiColors.butterYellow,
               icon: Icons.inventory_2_rounded,
+              onTap: () => _openRoute(const ProductListScreen()),
             ),
             _MetricCard(
               title: 'Total Transaksi',
               value: '${pos.totalTransactions}',
               color: ChipiColors.lavenderSoft,
               icon: Icons.receipt_rounded,
+              onTap: () => _openRoute(const TransactionHistoryScreen()),
             ),
             _MetricCard(
               title: 'Total Pendapatan',
               value: formatRupiah(pos.totalRevenue),
               color: ChipiColors.peachSoft,
               icon: Icons.payments_rounded,
+              onTap: () => _openRoute(const SalesReportScreen()),
             ),
           ],
         ),
@@ -310,8 +415,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ...topProducts.asMap().entries.map((entry) {
             final rank = entry.key + 1;
             final item = entry.value;
-            return Card(
+            return _InteractiveCard(
               margin: const EdgeInsets.only(bottom: 8),
+              onTap: () => _showTopProductSheet(item.key, item.value),
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: ChipiColors.pinkSoft,
@@ -328,9 +434,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   item.key,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                trailing: ChipiPillTag(
-                  label: '${item.value} terjual',
-                  bgColor: ChipiColors.butterYellow,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ChipiPillTag(
+                      label: '${item.value} terjual',
+                      bgColor: ChipiColors.butterYellow,
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: ChipiColors.mutedText,
+                    ),
+                  ],
                 ),
               ),
             );
@@ -340,55 +456,127 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 }
 
-class _MetricCard extends StatelessWidget {
+class _MetricCard extends StatefulWidget {
   final String title;
   final String value;
   final Color color;
   final IconData icon;
+  final VoidCallback onTap;
 
   const _MetricCard({
     required this.title,
     required this.value,
     required this.color,
     required this.icon,
+    required this.onTap,
   });
 
   @override
+  State<_MetricCard> createState() => _MetricCardState();
+}
+
+class _MetricCardState extends State<_MetricCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Card(
-      color: color,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Icon(icon, color: ChipiColors.chocoText, size: 22),
-            Column(
+    const radius = BorderRadius.all(Radius.circular(16));
+    return AnimatedScale(
+      scale: _pressed ? 0.96 : 1.0,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOut,
+      child: Card(
+        color: widget.color,
+        shape: const RoundedRectangleBorder(borderRadius: radius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHighlightChanged: (active) {
+            if (_pressed != active) setState(() => _pressed = active);
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: ChipiColors.chocoText,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(widget.icon, color: ChipiColors.chocoText, size: 22),
+                    const Icon(
+                      Icons.arrow_outward_rounded,
+                      color: ChipiColors.mutedText,
+                      size: 16,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: ChipiColors.mutedText,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: ChipiColors.chocoText,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.title,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: ChipiColors.mutedText,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InteractiveCard extends StatefulWidget {
+  final Widget child;
+  final EdgeInsetsGeometry? margin;
+  final VoidCallback onTap;
+
+  const _InteractiveCard({
+    required this.child,
+    required this.onTap,
+    this.margin,
+  });
+
+  @override
+  State<_InteractiveCard> createState() => _InteractiveCardState();
+}
+
+class _InteractiveCardState extends State<_InteractiveCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: _pressed ? 0.98 : 1.0,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOut,
+      child: Card(
+        margin: widget.margin,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHighlightChanged: (active) {
+            if (_pressed != active) setState(() => _pressed = active);
+          },
+          child: widget.child,
         ),
       ),
     );
