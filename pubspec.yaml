@@ -56,8 +56,6 @@ dev_dependencies:
     android: true
     iOS: false
     image_path: assets/images/app_icon.jpeg
-    adaptive_icon_background: #FFF5F8
-    adaptive_icon_background: assets/images/app_icon_foreground.jpeg
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
