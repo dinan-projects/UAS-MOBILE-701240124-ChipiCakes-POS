@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/chipi_components.dart';
 
 class SplashScreen extends StatefulWidget {
   final Widget nextAuthenticatedScreen;
@@ -87,7 +86,14 @@ class _SplashScreenState extends State<SplashScreen> {
                       ),
                     ],
                   ),
-                  child: const Center(child: ChipiLogoBadge(size: 76)),
+                  child: Center(
+                    child: Image.asset(
+                      'assets/images/app_icon.png',
+                      width: 112,
+                      height: 112,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 22),
                 // Badge kecil di atas judul

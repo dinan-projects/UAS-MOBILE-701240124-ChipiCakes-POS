@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/chipi_components.dart';
 
 class LoginScreen extends StatefulWidget {
   final Widget homeScreen;
@@ -73,7 +72,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Center(child: ChipiLogoBadge(size: 72)),
+                        // Logo aplikasi ChipiCakes-POS
+                        Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: Image.asset(
+                              'assets/images/app_icon.png',
+                              width: 120,
+                              height: 120,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
                         const SizedBox(height: 16),
                         const Text(
                           'Masuk Kasir',
