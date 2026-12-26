@@ -126,32 +126,32 @@ chipicakes_pos/
 ### 1. Halaman Login
 Halaman untuk melakukan autentikasi sebelum masuk ke aplikasi.
 
-![Halaman Login](screenshots/login.jpeg)
+![Halaman Login](screenshoot/login.jpeg)
 
 ### 2. Halaman Dashboard
 Halaman utama yang menampilkan ringkasan data penjualan dan produk.
 
-![Halaman Dashboard](screenshots/dashboard.jpeg)
+![Halaman Dashboard](screenshoot/dashboard.jpeg)
 
 ### 3. Halaman Produk
 Halaman untuk mengelola data produk toko kue.
 
-![Halaman Produk](screenshots/produk.jpeg)
+![Halaman Produk](screenshoot/produk.jpeg)
 
 ### 4. Halaman Kasir
 Halaman untuk melakukan transaksi penjualan.
 
-![Halaman Kasir](screenshots/kasir.jpeg)
+![Halaman Kasir](screenshoot/kasir.jpeg)
 
 ### 5. Halaman Riwayat Transaksi
 Halaman untuk melihat transaksi yang telah dilakukan.
 
-![Halaman Riwayat](screenshots/riwayat transaksi.jpeg)
+![Halaman Riwayat](screenshoot/riwayat_transaksi.jpeg)
 
 ### 6. Halaman Laporan
 Halaman untuk melihat ringkasan hasil penjualan.
 
-![Halaman Laporan](screenshots/laporan.jpeg)
+![Halaman Laporan](screenshoot/laporan.jpeg)
 
 ## Cara Menjalankan Aplikasi
 
